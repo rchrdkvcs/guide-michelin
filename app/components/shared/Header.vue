@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { NavigationMenu } from "#components";
 import { useWindowScroll } from "@vueuse/core";
+import { NavigationMenu } from "#components";
 
 const overlay = useOverlay();
 const navigationMenu = overlay.create(NavigationMenu);

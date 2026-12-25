@@ -1,3 +1,7 @@
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+
 export default defineNuxtConfig({
   future: {
     compatibilityVersion: 4,
@@ -52,6 +56,26 @@ export default defineNuxtConfig({
     prerender: {
       failOnError: false,
     },
+    azure: {
+      config: {
+        platform: { apiRuntime: "node:22" },
+      },
+    },
+  },
+
+  hooks: {
+    // Ship the datasets with the server bundle: hosts such as Azure Functions
+    // only receive the build output, not the repository's server/data folder.
+    "nitro:init"(nitro) {
+      nitro.hooks.hook("compiled", () => {
+        const source = join(nitro.options.rootDir, "server/data");
+        const target = join(nitro.options.output.serverDir, "data");
+        mkdirSync(target, { recursive: true });
+        for (const file of readdirSync(source)) {
+          writeFileSync(join(target, `${file}.gz`), gzipSync(readFileSync(join(source, file))));
+        }
+      });
+    },
   },
 
   components: [
@@ -62,7 +86,8 @@ export default defineNuxtConfig({
   ],
 
   image: {
-    domains: ["static.prod.r53.tablethotels.com"],
+    // No image uses resizing modifiers, so IPX would only duplicate every file.
+    provider: "none",
   },
 
   vite: {

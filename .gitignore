@@ -5,6 +5,7 @@
 .nitro
 .cache
 dist
+staticwebapp.config.json
 
 # Node dependencies
 node_modules
